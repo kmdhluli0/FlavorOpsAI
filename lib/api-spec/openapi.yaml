@@ -1,22 +1,39 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: FlavorOps AI — Restaurant Growth & Operations Platform API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: restaurants
+    description: Restaurant management
+  - name: marketers
+    description: Marketing Marketplace
+  - name: reservations
+    description: Reservations & Booking
+  - name: analytics
+    description: Financial Intelligence & Analytics
+  - name: feedback
+    description: Customer Experience & Feedback
+  - name: delivery
+    description: Delivery & Orders
+  - name: menu
+    description: Menu Management
+  - name: ai
+    description: AI Insights
+  - name: email
+    description: Email Automation
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +41,695 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ─── RESTAURANTS ────────────────────────────────────────────────────────────
+  /restaurants:
+    get:
+      operationId: listRestaurants
+      tags: [restaurants]
+      summary: List all restaurants
+      responses:
+        "200":
+          description: List of restaurants
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Restaurant"
+    post:
+      operationId: createRestaurant
+      tags: [restaurants]
+      summary: Create a restaurant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RestaurantInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Restaurant"
+
+  /restaurants/{id}:
+    get:
+      operationId: getRestaurant
+      tags: [restaurants]
+      summary: Get restaurant by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Restaurant
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Restaurant"
+
+  /restaurants/{id}/dashboard:
+    get:
+      operationId: getRestaurantDashboard
+      tags: [restaurants]
+      summary: Get restaurant dashboard summary
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  # ─── MARKETERS ──────────────────────────────────────────────────────────────
+  /marketers:
+    get:
+      operationId: listMarketers
+      tags: [marketers]
+      summary: List marketers
+      parameters:
+        - name: experience
+          in: query
+          schema:
+            type: string
+        - name: maxRate
+          in: query
+          schema:
+            type: number
+        - name: location
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of marketers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Marketer"
+    post:
+      operationId: createMarketer
+      tags: [marketers]
+      summary: Create marketer profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MarketerInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Marketer"
+
+  /marketers/{id}:
+    get:
+      operationId: getMarketer
+      tags: [marketers]
+      summary: Get marketer by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Marketer profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Marketer"
+
+  /marketers/top:
+    get:
+      operationId: getTopMarketers
+      tags: [marketers]
+      summary: Get top-rated marketers
+      responses:
+        "200":
+          description: Top marketers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Marketer"
+
+  /marketers/{marketerId}/match/{restaurantId}:
+    get:
+      operationId: computeMarketerCompatibility
+      tags: [marketers]
+      summary: Get AI compatibility score for a marketer
+      parameters:
+        - name: marketerId
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: restaurantId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: AI match score
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MarketerMatch"
+
+  # ─── RESERVATIONS ────────────────────────────────────────────────────────────
+  /reservations:
+    get:
+      operationId: listReservations
+      tags: [reservations]
+      summary: List reservations
+      parameters:
+        - name: restaurantId
+          in: query
+          schema:
+            type: integer
+        - name: date
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of reservations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Reservation"
+    post:
+      operationId: createReservation
+      tags: [reservations]
+      summary: Create a reservation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReservationInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Reservation"
+
+  /reservations/{id}:
+    get:
+      operationId: getReservation
+      tags: [reservations]
+      summary: Get reservation by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Reservation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Reservation"
+    patch:
+      operationId: updateReservation
+      tags: [reservations]
+      summary: Update reservation status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReservationUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Reservation"
+
+  /reservations/upcoming:
+    get:
+      operationId: getUpcomingReservations
+      tags: [reservations]
+      summary: Get today's upcoming reservations with flow metrics
+      parameters:
+        - name: restaurantId
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Upcoming reservations with flow
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReservationFlow"
+
+  # ─── ANALYTICS ──────────────────────────────────────────────────────────────
+  /analytics/revenue:
+    get:
+      operationId: getRevenueAnalytics
+      tags: [analytics]
+      summary: Get revenue analytics over time
+      parameters:
+        - name: restaurantId
+          in: query
+          required: true
+          schema:
+            type: integer
+        - name: period
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Revenue data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RevenueDataPoint"
+
+  /analytics/menu-performance:
+    get:
+      operationId: getMenuPerformance
+      tags: [analytics]
+      summary: Get menu item performance and profitability
+      parameters:
+        - name: restaurantId
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Menu performance data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MenuPerformance"
+
+  /analytics/financial-summary:
+    get:
+      operationId: getFinancialSummary
+      tags: [analytics]
+      summary: Get financial summary with AI insights
+      parameters:
+        - name: restaurantId
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Financial summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FinancialSummary"
+
+  # ─── FEEDBACK ────────────────────────────────────────────────────────────────
+  /feedback:
+    get:
+      operationId: listFeedback
+      tags: [feedback]
+      summary: List customer feedback
+      parameters:
+        - name: restaurantId
+          in: query
+          schema:
+            type: integer
+        - name: sentiment
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of feedback
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CustomerFeedback"
+    post:
+      operationId: createFeedback
+      tags: [feedback]
+      summary: Submit customer feedback
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FeedbackInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerFeedback"
+
+  /feedback/sentiment-summary:
+    get:
+      operationId: getFeedbackSentimentSummary
+      tags: [feedback]
+      summary: Get AI sentiment analysis summary
+      parameters:
+        - name: restaurantId
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Sentiment summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SentimentSummary"
+
+  /loyalty-customers:
+    get:
+      operationId: listLoyaltyCustomers
+      tags: [feedback]
+      summary: List loyalty customers
+      parameters:
+        - name: restaurantId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Loyalty customers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LoyaltyCustomer"
+
+  # ─── DELIVERY ────────────────────────────────────────────────────────────────
+  /delivery/orders:
+    get:
+      operationId: listDeliveryOrders
+      tags: [delivery]
+      summary: List delivery orders
+      parameters:
+        - name: restaurantId
+          in: query
+          schema:
+            type: integer
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Delivery orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DeliveryOrder"
+
+  /delivery/platform-comparison:
+    get:
+      operationId: getDeliveryPlatformComparison
+      tags: [delivery]
+      summary: Compare delivery platform performance
+      parameters:
+        - name: restaurantId
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Platform comparison
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DeliveryPlatformStat"
+
+  /delivery/insights:
+    get:
+      operationId: getDeliveryInsights
+      tags: [delivery]
+      summary: Get AI delivery optimization insights
+      parameters:
+        - name: restaurantId
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Delivery insights
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeliveryInsights"
+
+  # ─── EMAIL AUTOMATION ───────────────────────────────────────────────────────
+  /emails/send-to-marketer:
+    post:
+      operationId: sendEmailToMarketer
+      tags: [email]
+      summary: Send email to a marketer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MarketerEmailInput"
+      responses:
+        "200":
+          description: Email sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmailResult"
+
+  /emails/send-promotion-winner:
+    post:
+      operationId: sendPromotionWinnerEmail
+      tags: [email]
+      summary: Send promotion/free meal winner notification email
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PromotionWinnerEmailInput"
+      responses:
+        "200":
+          description: Email sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmailResult"
+
+  /emails/send-loyalty-reward:
+    post:
+      operationId: sendLoyaltyRewardEmail
+      tags: [email]
+      summary: Send loyalty reward email to a customer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoyaltyRewardEmailInput"
+      responses:
+        "200":
+          description: Email sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmailResult"
+
+  /emails/bulk-marketer-outreach:
+    post:
+      operationId: sendBulkMarketerOutreach
+      tags: [email]
+      summary: Send bulk outreach emails to multiple marketers
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BulkOutreachInput"
+      responses:
+        "200":
+          description: Bulk emails sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BulkEmailResult"
+
+  /emails/history:
+    get:
+      operationId: listEmailHistory
+      tags: [email]
+      summary: List sent email history for a restaurant
+      parameters:
+        - name: restaurantId
+          in: query
+          schema:
+            type: integer
+        - name: type
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Email history
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EmailLog"
+
+  /promotions:
+    get:
+      operationId: listPromotions
+      tags: [email]
+      summary: List promotions and contests
+      parameters:
+        - name: restaurantId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Promotions list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Promotion"
+    post:
+      operationId: createPromotion
+      tags: [email]
+      summary: Create a new promotion or contest
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PromotionInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Promotion"
+
+  /promotions/{id}/pick-winner:
+    post:
+      operationId: pickPromotionWinner
+      tags: [email]
+      summary: AI picks a winner for a promotion and sends email
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Winner picked and notified
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PromotionWinner"
+
+  # ─── AI INSIGHTS ────────────────────────────────────────────────────────────
+  /ai/daily-report:
+    get:
+      operationId: getAiDailyReport
+      tags: [ai]
+      summary: Get AI-generated daily performance report
+      parameters:
+        - name: restaurantId
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Daily AI report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiDailyReport"
+
+  /ai/recommendations:
+    get:
+      operationId: getAiRecommendations
+      tags: [ai]
+      summary: Get AI actionable recommendations
+      parameters:
+        - name: restaurantId
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: AI recommendations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AiRecommendation"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +737,699 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    # ─── RESTAURANT ─────────────────────────────────────────────────────────
+    Restaurant:
+      type: object
+      required: [id, name, cuisineType, location, plan]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        cuisineType:
+          type: string
+        location:
+          type: string
+        phone:
+          type: ["string", "null"]
+        email:
+          type: ["string", "null"]
+        imageUrl:
+          type: ["string", "null"]
+        plan:
+          type: string
+        monthlyRevenue:
+          type: ["number", "null"]
+        totalSeats:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+
+    RestaurantInput:
+      type: object
+      required: [name, cuisineType, location]
+      properties:
+        name:
+          type: string
+        cuisineType:
+          type: string
+        location:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        imageUrl:
+          type: string
+        plan:
+          type: string
+        monthlyRevenue:
+          type: number
+        totalSeats:
+          type: integer
+
+    DashboardSummary:
+      type: object
+      required: [restaurantId, todayRevenue, todayCovers, pendingReservations, averageRating, activeDeliveries, loyaltyMembers]
+      properties:
+        restaurantId:
+          type: integer
+        todayRevenue:
+          type: number
+        todayCovers:
+          type: integer
+        pendingReservations:
+          type: integer
+        averageRating:
+          type: number
+        activeDeliveries:
+          type: integer
+        loyaltyMembers:
+          type: integer
+        aiInsight:
+          type: ["string", "null"]
+        revenueGrowth:
+          type: ["number", "null"]
+
+    # ─── MARKETER ───────────────────────────────────────────────────────────
+    Marketer:
+      type: object
+      required: [id, name, location, experienceLevel, monthlyRate, skills, rating, portfolioUrl]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        age:
+          type: ["integer", "null"]
+        location:
+          type: string
+        experienceLevel:
+          type: string
+        bio:
+          type: ["string", "null"]
+        monthlyRate:
+          type: number
+        skills:
+          type: array
+          items:
+            type: string
+        portfolioUrl:
+          type: ["string", "null"]
+        avatarUrl:
+          type: ["string", "null"]
+        rating:
+          type: number
+        reviewCount:
+          type: integer
+        available:
+          type: boolean
+        instagramFollowers:
+          type: ["integer", "null"]
+        tiktokFollowers:
+          type: ["integer", "null"]
+        specialties:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+
+    MarketerInput:
+      type: object
+      required: [name, location, experienceLevel, monthlyRate, skills]
+      properties:
+        name:
+          type: string
+        age:
+          type: integer
+        location:
+          type: string
+        experienceLevel:
+          type: string
+        bio:
+          type: string
+        monthlyRate:
+          type: number
+        skills:
+          type: array
+          items:
+            type: string
+        portfolioUrl:
+          type: string
+        avatarUrl:
+          type: string
+        instagramFollowers:
+          type: integer
+        tiktokFollowers:
+          type: integer
+        specialties:
+          type: array
+          items:
+            type: string
+
+    MarketerMatch:
+      type: object
+      required: [marketerId, restaurantId, compatibilityScore, reasons, recommendation]
+      properties:
+        marketerId:
+          type: integer
+        restaurantId:
+          type: integer
+        compatibilityScore:
+          type: number
+        reasons:
+          type: array
+          items:
+            type: string
+        recommendation:
+          type: string
+
+    # ─── RESERVATION ────────────────────────────────────────────────────────
+    Reservation:
+      type: object
+      required: [id, restaurantId, customerName, partySize, date, time, status]
+      properties:
+        id:
+          type: integer
+        restaurantId:
+          type: integer
+        customerName:
+          type: string
+        customerPhone:
+          type: ["string", "null"]
+        customerEmail:
+          type: ["string", "null"]
+        partySize:
+          type: integer
+        date:
+          type: string
+        time:
+          type: string
+        status:
+          type: string
+        specialRequests:
+          type: ["string", "null"]
+        occasion:
+          type: ["string", "null"]
+        preOrderedMeals:
+          type: ["string", "null"]
+        allergies:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    ReservationInput:
+      type: object
+      required: [restaurantId, customerName, partySize, date, time]
+      properties:
+        restaurantId:
+          type: integer
+        customerName:
+          type: string
+        customerPhone:
+          type: string
+        customerEmail:
+          type: string
+        partySize:
+          type: integer
+        date:
+          type: string
+        time:
+          type: string
+        specialRequests:
+          type: string
+        occasion:
+          type: string
+        preOrderedMeals:
+          type: string
+        allergies:
+          type: string
+
+    ReservationUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+        time:
+          type: string
+        specialRequests:
+          type: string
+
+    ReservationFlow:
+      type: object
+      required: [restaurantId, upcomingReservations, expectedPeakHour, kitchenLoad, aiWarning]
+      properties:
+        restaurantId:
+          type: integer
+        upcomingReservations:
+          type: array
+          items:
+            $ref: "#/components/schemas/Reservation"
+        expectedPeakHour:
+          type: string
+        kitchenLoad:
+          type: string
+        totalExpectedCovers:
+          type: integer
+        aiWarning:
+          type: ["string", "null"]
+
+    # ─── ANALYTICS ──────────────────────────────────────────────────────────
+    RevenueDataPoint:
+      type: object
+      required: [date, revenue, expenses, profit]
+      properties:
+        date:
+          type: string
+        revenue:
+          type: number
+        expenses:
+          type: number
+        profit:
+          type: number
+        covers:
+          type: integer
+
+    MenuPerformance:
+      type: object
+      required: [id, name, category, totalOrders, revenue, profitMargin, trend]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        category:
+          type: string
+        totalOrders:
+          type: integer
+        revenue:
+          type: number
+        profitMargin:
+          type: number
+        trend:
+          type: string
+        imageUrl:
+          type: ["string", "null"]
+
+    FinancialSummary:
+      type: object
+      required: [restaurantId, monthRevenue, monthExpenses, monthProfit, profitMargin, topExpenseCategory, cashFlowForecast, aiInsight]
+      properties:
+        restaurantId:
+          type: integer
+        monthRevenue:
+          type: number
+        monthExpenses:
+          type: number
+        monthProfit:
+          type: number
+        profitMargin:
+          type: number
+        topExpenseCategory:
+          type: string
+        cashFlowForecast:
+          type: string
+        aiInsight:
+          type: string
+        weeklyRevenue:
+          type: array
+          items:
+            $ref: "#/components/schemas/RevenueDataPoint"
+
+    # ─── FEEDBACK ───────────────────────────────────────────────────────────
+    CustomerFeedback:
+      type: object
+      required: [id, restaurantId, customerName, rating, comment, sentiment, createdAt]
+      properties:
+        id:
+          type: integer
+        restaurantId:
+          type: integer
+        customerName:
+          type: string
+        rating:
+          type: number
+        comment:
+          type: string
+        sentiment:
+          type: string
+        category:
+          type: ["string", "null"]
+        source:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    FeedbackInput:
+      type: object
+      required: [restaurantId, customerName, rating, comment]
+      properties:
+        restaurantId:
+          type: integer
+        customerName:
+          type: string
+        rating:
+          type: number
+        comment:
+          type: string
+        source:
+          type: string
+
+    SentimentSummary:
+      type: object
+      required: [restaurantId, positiveCount, neutralCount, negativeCount, averageRating, topComplaint, topPraise, trend]
+      properties:
+        restaurantId:
+          type: integer
+        positiveCount:
+          type: integer
+        neutralCount:
+          type: integer
+        negativeCount:
+          type: integer
+        averageRating:
+          type: number
+        topComplaint:
+          type: string
+        topPraise:
+          type: string
+        trend:
+          type: string
+        aiInsight:
+          type: ["string", "null"]
+
+    LoyaltyCustomer:
+      type: object
+      required: [id, restaurantId, name, visitCount, totalSpent, loyaltyTier]
+      properties:
+        id:
+          type: integer
+        restaurantId:
+          type: integer
+        name:
+          type: string
+        email:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+        visitCount:
+          type: integer
+        totalSpent:
+          type: number
+        loyaltyTier:
+          type: string
+        favoriteDish:
+          type: ["string", "null"]
+        lastVisit:
+          type: ["string", "null"]
+        birthday:
+          type: ["string", "null"]
+        points:
+          type: integer
+        avatarUrl:
+          type: ["string", "null"]
+
+    # ─── DELIVERY ───────────────────────────────────────────────────────────
+    DeliveryOrder:
+      type: object
+      required: [id, restaurantId, platform, customerName, total, status, deliveryTime, createdAt]
+      properties:
+        id:
+          type: integer
+        restaurantId:
+          type: integer
+        platform:
+          type: string
+        customerName:
+          type: string
+        items:
+          type: ["string", "null"]
+        total:
+          type: number
+        status:
+          type: string
+        deliveryTime:
+          type: ["integer", "null"]
+        distance:
+          type: ["number", "null"]
+        driverName:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    DeliveryPlatformStat:
+      type: object
+      required: [platform, totalOrders, averageDeliveryTime, revenue, commissionRate, customerRating]
+      properties:
+        platform:
+          type: string
+        totalOrders:
+          type: integer
+        averageDeliveryTime:
+          type: number
+        revenue:
+          type: number
+        commissionRate:
+          type: number
+        customerRating:
+          type: number
+        refundRate:
+          type: number
+
+    DeliveryInsights:
+      type: object
+      required: [restaurantId, peakDeliveryHour, highDemandArea, bestPerformingPlatform, aiRecommendation]
+      properties:
+        restaurantId:
+          type: integer
+        peakDeliveryHour:
+          type: string
+        highDemandArea:
+          type: string
+        bestPerformingPlatform:
+          type: string
+        aiRecommendation:
+          type: string
+        estimatedRevenueLoss:
+          type: ["number", "null"]
+
+    # ─── EMAIL ──────────────────────────────────────────────────────────────
+    MarketerEmailInput:
+      type: object
+      required: [marketerId, restaurantId, subject, message]
+      properties:
+        marketerId:
+          type: integer
+        restaurantId:
+          type: integer
+        subject:
+          type: string
+        message:
+          type: string
+        senderName:
+          type: string
+
+    PromotionWinnerEmailInput:
+      type: object
+      required: [winnerName, winnerEmail, prizeName, restaurantId]
+      properties:
+        winnerName:
+          type: string
+        winnerEmail:
+          type: string
+        prizeName:
+          type: string
+        restaurantId:
+          type: integer
+        restaurantName:
+          type: string
+        customMessage:
+          type: ["string", "null"]
+
+    LoyaltyRewardEmailInput:
+      type: object
+      required: [customerId, restaurantId, rewardTitle, rewardDescription]
+      properties:
+        customerId:
+          type: integer
+        restaurantId:
+          type: integer
+        rewardTitle:
+          type: string
+        rewardDescription:
+          type: string
+        expiryDate:
+          type: ["string", "null"]
+
+    BulkOutreachInput:
+      type: object
+      required: [restaurantId, marketerIds, subject, message]
+      properties:
+        restaurantId:
+          type: integer
+        marketerIds:
+          type: array
+          items:
+            type: integer
+        subject:
+          type: string
+        message:
+          type: string
+
+    EmailResult:
+      type: object
+      required: [success, messageId, recipientEmail, sentAt]
+      properties:
+        success:
+          type: boolean
+        messageId:
+          type: string
+        recipientEmail:
+          type: string
+        sentAt:
+          type: string
+        previewUrl:
+          type: ["string", "null"]
+
+    BulkEmailResult:
+      type: object
+      required: [totalSent, totalFailed, results]
+      properties:
+        totalSent:
+          type: integer
+        totalFailed:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/EmailResult"
+
+    EmailLog:
+      type: object
+      required: [id, restaurantId, type, recipientName, recipientEmail, subject, status, sentAt]
+      properties:
+        id:
+          type: integer
+        restaurantId:
+          type: integer
+        type:
+          type: string
+        recipientName:
+          type: string
+        recipientEmail:
+          type: string
+        subject:
+          type: string
+        status:
+          type: string
+        sentAt:
+          type: string
+        previewUrl:
+          type: ["string", "null"]
+
+    Promotion:
+      type: object
+      required: [id, restaurantId, title, description, prizeDescription, status, endDate, createdAt]
+      properties:
+        id:
+          type: integer
+        restaurantId:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        prizeDescription:
+          type: string
+        status:
+          type: string
+        participantCount:
+          type: integer
+        endDate:
+          type: string
+        winnerId:
+          type: ["integer", "null"]
+        winnerName:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    PromotionInput:
+      type: object
+      required: [restaurantId, title, description, prizeDescription, endDate]
+      properties:
+        restaurantId:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        prizeDescription:
+          type: string
+        endDate:
+          type: string
+
+    PromotionWinner:
+      type: object
+      required: [promotionId, winnerName, winnerEmail, prize, emailSent]
+      properties:
+        promotionId:
+          type: integer
+        winnerName:
+          type: string
+        winnerEmail:
+          type: string
+        prize:
+          type: string
+        emailSent:
+          type: boolean
+        aiSelectionReason:
+          type: string
+
+    # ─── AI ─────────────────────────────────────────────────────────────────
+    AiDailyReport:
+      type: object
+      required: [restaurantId, date, revenueSummary, customerFeedbackSummary, busiestHour, deliveryIssues, staffPerformance, marketingPerformance, overallScore]
+      properties:
+        restaurantId:
+          type: integer
+        date:
+          type: string
+        revenueSummary:
+          type: string
+        customerFeedbackSummary:
+          type: string
+        busiestHour:
+          type: string
+        deliveryIssues:
+          type: string
+        staffPerformance:
+          type: string
+        marketingPerformance:
+          type: string
+        overallScore:
+          type: number
+        keyActions:
+          type: array
+          items:
+            type: string
+
+    AiRecommendation:
+      type: object
+      required: [id, type, title, description, impact, urgency]
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        impact:
+          type: string
+        urgency:
+          type: string
